@@ -84,6 +84,10 @@ h1 svg{width:34px;height:34px;flex:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast rt{color:inherit;opacity:.7}
 body.over .book{outline:3px dashed var(--red);outline-offset:6px}
+.fname{display:flex;align-items:center;gap:12px;margin-top:12px;min-height:52px;border:1.5px solid var(--line);border-radius:26px;padding:0 6px 0 20px;background:var(--bg)}
+.fname:focus-within{border-color:var(--red)}
+.fname>span{flex:none;font-size:15px;color:var(--sub)}
+.fname input{flex:1;min-width:0;height:48px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;outline:none}
 .btn:disabled{opacity:.4;cursor:default}
 .tmsg{margin-left:10px;font-size:14px;font-weight:500;color:var(--leaf);opacity:0;transition:opacity .2s}
 .tmsg.show{opacity:1}
@@ -199,6 +203,7 @@ body.over .book{outline:3px dashed var(--red);outline-offset:6px}
         <button class="btn main" id="saveImg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6" stroke-linecap="round"/></svg><span><ruby>画像<rt>がぞう</rt></ruby>で<ruby>保存<rt>ほぞん</rt></ruby></span></button>
         <button class="btn" id="addTray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M12 10v7M8.5 13.5h7"/></svg><span>トレイに<ruby>追加<rt>ついか</rt></ruby></span></button>
       </div>
+      <label class="fname"><span><ruby>名前<rt>なまえ</rt></ruby></span><input id="fname" type="text" placeholder="れい：りんご（空欄なら「線画」）" autocomplete="off" enterkeyhint="done"></label>
     </div>
 
     <div class="panel tray">
@@ -444,6 +449,7 @@ document.querySelectorAll('.slot').forEach(b=>{
 });
 
 /* 保存（画像） */
+const fname=()=>(($('fname').value||'').trim().replace(/[\\/:*?"<>|]/g,'').slice(0,40))||'線画';
 const touch=matchMedia('(pointer:coarse)').matches;
 const toBlob=(type,q)=>new Promise(r=>out.toBlob(r,type,q));
 function download(blob,name){
@@ -458,14 +464,14 @@ async function share(file){ // true=完了 false=キャンセル null=使えな�
 }
 $('saveImg').onclick=async()=>{
   if(!proc)return;
-  const blob=await toBlob('image/png'),f=new File([blob],'senga.png',{type:'image/png'});
+  const nm=fname()+'.png',blob=await toBlob('image/png'),f=new File([blob],nm,{type:'image/png'});
   if(touch){
     const r=await share(f);
     if(r===true)toast('カメラロールに<ruby>保存<rt>ほぞん</rt></ruby>しました');
     else if(r===null)toast('この<ruby>画面<rt>がめん</rt></ruby>では<ruby>保存<rt>ほぞん</rt></ruby>できません。Safariで<ruby>開<rt>ひら</rt></ruby>いてください');
     return;
   }
-  download(blob,'senga.png');toast('<ruby>画像<rt>がぞう</rt></ruby>を<ruby>保存<rt>ほぞん</rt></ruby>しました');
+  download(blob,nm);toast('<ruby>画像<rt>がぞう</rt></ruby>を<ruby>保存<rt>ほぞん</rt></ruby>しました');
 };
 
 /* PDF・印刷トレイ（10枚まで。ブラウザ内に一時保存） */
@@ -507,8 +513,9 @@ function renderTray(){
 $('addTray').onclick=async()=>{
   if(!proc)return;
   if(tray.length>=MAX){trayMsg('いっぱいです（10<ruby>枚<rt>まい</rt></ruby>まで）');return;}
-  const it={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),blob:await toBlob('image/jpeg',.92),url:out.toDataURL('image/jpeg',.92),w:out.width,h:out.height};
-  tray.push(it);dbDo('readwrite',s=>s.put({id:it.id,blob:it.blob,w:it.w,h:it.h}));renderTray();
+  const nm0=fname();
+  const it={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),blob:await toBlob('image/jpeg',.92),url:out.toDataURL('image/jpeg',.92),w:out.width,h:out.height,name:nm0};
+  tray.push(it);dbDo('readwrite',s=>s.put({id:it.id,blob:it.blob,w:it.w,h:it.h,name:it.name}));renderTray();
   trayMsg('<ruby>追加<rt>ついか</rt></ruby>しました');
 };
 (async()=>{const all=await dbDo('readonly',s=>s.getAll());if(Array.isArray(all)){tray=all.sort((a,b)=>a.id<b.id?-1:1).slice(0,MAX);
@@ -540,14 +547,16 @@ async function buildPdf(items){
 }
 $('savePdf').onclick=async()=>{
   if(!tray.length)return;
-  const pdf=await buildPdf(tray),f=new File([pdf],'senga.pdf',{type:'application/pdf'});
+  const first=tray[0].name||'線画',others=tray.filter(t=>(t.name||'線画')!==first).length;
+  const pn=(others?first+' ほか'+(tray.length-1)+'枚':first)+'.pdf';
+  const pdf=await buildPdf(tray),f=new File([pdf],pn,{type:'application/pdf'});
   if(touch){
     const r=await share(f);
     if(r===true){toast('PDFを<ruby>保存<rt>ほぞん</rt></ruby>しました');return;}
     if(r===false)return;
     if(r===null){toast('この<ruby>画面<rt>がめん</rt></ruby>では<ruby>保存<rt>ほぞん</rt></ruby>できません。Safariで<ruby>開<rt>ひら</rt></ruby>いてください');return;}
   }
-  download(pdf,'senga.pdf');toast('PDFを<ruby>保存<rt>ほぞん</rt></ruby>しました');
+  download(pdf,pn);toast('PDFを<ruby>保存<rt>ほぞん</rt></ruby>しました');
 };
 
 /* まとめて印刷：トレイの線画をA4に1枚ずつ（横長の線画は横向きページ） */
@@ -560,7 +569,9 @@ setFuri(furiOn);
 $('furi').onclick=()=>setFuri($('furi').getAttribute('aria-pressed')!=='true');
 
 /* 写真の取り込み */
-const readFile=f=>{if(!f||!(f.type||'').startsWith('image/'))return;const r=new FileReader();r.onload=()=>load(r.result);r.readAsDataURL(f);};
+const readFile=f=>{if(!f||!(f.type||'').startsWith('image/'))return;
+  const base=(f.name||'').replace(/\.[^.]+$/,'');
+  $('fname').value=/^(img|dsc|pxl|image|photo|screenshot|スクリーンショット|\d)/i.test(base)||!base?'':base;const r=new FileReader();r.onload=()=>load(r.result);r.readAsDataURL(f);};
 /* 写真を選ぶ：使えるブラウザ（PCのChrome・Edge）では前回開いたフォルダから始める */
 $('pick').onclick=async()=>{
   if(window.showOpenFilePicker&&!touch){
