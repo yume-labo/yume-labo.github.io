@@ -19,7 +19,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Maru Got
 .hills{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:90px;display:block}
 /* 本文 */
 main{max-width:1000px;margin:auto;padding:8px max(5vw,18px) 56px}
-section{margin-top:34px}
+section{margin-top:28px}
 h2{display:flex;align-items:center;gap:10px;font-size:20px;margin:0 0 14px}
 h2 i{width:12px;height:12px;border-radius:50%;background:var(--c)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
@@ -29,7 +29,7 @@ a.card:hover{transform:translateY(-3px);box-shadow:0 16px 30px -18px #0008}
 .ico svg{width:34px;height:34px}
 a.card b{display:block;font-size:19px;line-height:1.3}
 a.card span{color:var(--sub);font-size:14px}
-.soon{border:2px dashed var(--line);border-radius:20px;padding:18px;color:var(--sub);font-size:14px;display:grid;place-items:center;min-height:94px;text-align:center}
+.soon{border:2px dashed var(--line);border-radius:16px;padding:12px 16px;color:var(--sub);font-size:14px;display:grid;place-items:center;min-height:56px;text-align:center}
 footer{text-align:center;color:var(--sub);font-size:13px;padding:0 0 32px}
 @media(prefers-reduced-motion:no-preference){.tw{animation:tw 3s ease-in-out infinite}.tw:nth-child(2n){animation-delay:1.2s}.tw:nth-child(3n){animation-delay:2.1s}}
 @keyframes tw{50%{opacity:.25}}
@@ -58,8 +58,20 @@ footer{text-align:center;color:var(--sub);font-size:13px;padding:0 0 32px}
 </header>
 
 <main>
+  <section style="--c:var(--yel)">
+    <h2><i></i>ことば</h2>
+    <div class="grid"><div class="soon">読む・書く・話す、準備中</div></div>
+  </section>
+  <section style="--c:var(--blu)">
+    <h2><i></i>かず</h2>
+    <div class="grid"><div class="soon">計算、準備中</div></div>
+  </section>
+  <section style="--c:#9b6fd0">
+    <h2><i></i>かたち</h2>
+    <div class="grid"><div class="soon">図形・空間、準備中</div></div>
+  </section>
   <section style="--c:var(--red)">
-    <h2><i></i>道具</h2>
+    <h2><i></i>え</h2>
     <div class="grid">
       <a class="card" href="tools/senga/" style="--c:var(--red)">
         <div class="ico"><svg viewBox="0 0 40 40" fill="none" stroke="#e0574a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 32l3-9L27 7l6 6-16 16-9 3z"/><path d="M24 10l6 6"/></svg></div>
@@ -67,13 +79,13 @@ footer{text-align:center;color:var(--sub);font-size:13px;padding:0 0 32px}
       </a>
     </div>
   </section>
-  <section style="--c:var(--blu)">
-    <h2><i></i>まなび</h2>
-    <div class="grid"><div class="soon">読み書き・計算のアプリ、準備中</div></div>
+  <section style="--c:#e08a3a">
+    <h2><i></i>おと</h2>
+    <div class="grid"><div class="soon">音楽・リズム、準備中</div></div>
   </section>
   <section style="--c:var(--grn)">
-    <h2><i></i>ゲーム</h2>
-    <div class="grid"><div class="soon">学習ゲーム、準備中</div></div>
+    <h2><i></i>かんがえ</h2>
+    <div class="grid"><div class="soon">考える・プログラミング・探究、準備中</div></div>
   </section>
 </main>
 <footer>ゆめラボ</footer>
