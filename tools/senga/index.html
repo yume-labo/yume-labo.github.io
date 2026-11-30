@@ -111,12 +111,12 @@ body.over .book{outline:3px dashed var(--red);outline-offset:6px}
   .knob{padding:4px 0 0}
 }
 
-/* PC：写真ボタンはタイトルと同じ行の中央へ（パネル上端をスケッチブックにそろえる） */
+/* PC：写真ボタンは調整パネルの真上、「調整」の文字の左端にそろえる（タイトル行の高さ） */
 @media(min-width:861px){
-  .wrap{position:relative}
   header{min-height:66px}
-  .photo{position:absolute;left:50%;top:calc(clamp(16px,3vw,32px) - 2px);transform:translateX(-50%) rotate(-1.5deg);grid-template-columns:auto auto;align-items:center;padding:6px 14px 6px 6px;z-index:6}
-  .photo:hover{transform:translateX(-50%) scale(1.04)}
+  .side{position:relative}
+  .photo{position:absolute;left:clamp(22px,4vw,30px);bottom:calc(100% + 14px);transform:rotate(-1.5deg);grid-template-columns:auto auto;align-items:center;padding:6px 14px 6px 6px;z-index:6}
+  .photo:hover{transform:scale(1.04)}
   .photo img{width:72px;height:54px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
