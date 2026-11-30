@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>線画メーカー</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#d8443a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="線画メーカー">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ece6db,#1d1c1a);--card:light-dark(#fbf8f2,#2a2824);--ink:light-dark(#2a2723,#eeeae2);--sub:light-dark(#857d73,#a8a296);--line:light-dark(#dcd3c4,#45413a);--red:#d8443a;--leaf:#5a9a48}
@@ -32,6 +39,15 @@ h1 svg{width:34px;height:34px;flex:none}
 .book::before{content:"";position:absolute;left:18px;right:18px;top:-9px;height:26px;background:radial-gradient(circle at 50% 17px,var(--bg) 4.5px,transparent 5.5px) 0 0/26px 26px repeat-x,linear-gradient(90deg,transparent 0 9px,#9b958b 9px 11px,transparent 11px) 0 0/26px 14px repeat-x}
 #out{display:block;width:auto;height:auto;max-width:100%;max-height:66vh;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #out:active{cursor:grabbing}
+.edit{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;z-index:2}
+.eb{width:42px;height:42px;border-radius:50%;border:1.5px solid #d9d4c8;background:#fff;color:#4a463f;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 4px 10px -6px #0006}
+.eb[hidden]{display:none}
+.eb svg{width:22px;height:22px}
+.eb.emain[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.eb i{display:block;border-radius:50%;background:#4a463f;width:8px;height:8px}
+.eb.big i{width:18px;height:18px}
+.book.erasing #out{cursor:none}
+.ering{position:absolute;left:0;top:0;border:2px solid var(--leaf);border-radius:50%;pointer-events:none;display:none;transform:translate(-50%,-50%);z-index:3}
 .tools{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px}
 .grp{display:flex;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px}
 .tb{min-width:40px;height:42px;padding:0 6px;border:0;border-radius:11px;background:transparent;display:grid;place-items:center;cursor:pointer;font-size:14px;font-variant-numeric:tabular-nums}
@@ -94,6 +110,10 @@ body.over .book{outline:3px dashed var(--red);outline-offset:6px}
 .btn:disabled{opacity:.4;cursor:default}
 .tmsg{margin-left:10px;font-size:14px;font-weight:500;color:var(--leaf);opacity:0;transition:opacity .2s}
 .tmsg.show{opacity:1}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.chip{min-height:40px;padding:0 16px;border-radius:20px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chip[aria-pressed=true] rt{color:inherit;opacity:.7}
 .count{font-variant-numeric:tabular-nums;color:var(--sub);font-size:15px}
 .thumbs{display:flex;gap:14px;overflow-x:auto;padding:14px 4px 8px;min-height:112px;align-items:center}
 .thumb{position:relative;flex:none;width:72px;height:92px;background:#fff;border-radius:4px;box-shadow:0 5px 12px -7px #0009;display:grid;place-items:center}
@@ -153,7 +173,14 @@ body.over .book{outline:3px dashed var(--red);outline-offset:6px}
 
 <div class="main">
   <div class="stage">
-    <div class="book"><canvas id="out" aria-label="線画（2本指やホイールで拡大、ドラッグで移動）"></canvas></div>
+    <div class="book"><canvas id="out" aria-label="線画（2本指やホイールで拡大、ドラッグで移動）"></canvas>
+      <div class="edit" role="group" aria-label="消しゴム">
+        <button class="eb" id="undo" aria-label="消した線を戻す" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+        <button class="eb" id="esize" aria-label="消しゴムの大きさ" hidden><i></i></button>
+        <button class="eb emain" id="eraser" aria-pressed="false" aria-label="消しゴム"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14.5 4.5l5 5L10 19H5l-1.5-1.5a2 2 0 0 1 0-2.8z"/><path d="M9 10l5 5M10 19h10" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="ering" id="ering"></div>
+    </div>
     <div class="tools">
       <div class="grp" role="group" aria-label="形">
         <button class="tb" data-a="orig" aria-pressed="true" aria-label="元の形"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6" stroke-linecap="round"/></svg></button>
@@ -216,6 +243,10 @@ body.over .book{outline:3px dashed var(--red);outline-offset:6px}
     <div class="panel tray">
       <div class="head"><b>PDF・<ruby>印刷<rt>いんさつ</rt></ruby>トレイ<span class="tmsg" id="tmsg" role="status"></span></b><span class="count" id="count">0/10</span></div>
       <div class="thumbs" id="thumbs"></div>
+      <div class="opts">
+        <button class="chip" id="optLight" aria-pressed="false">うすく（なぞり<ruby>用<rt>よう</rt></ruby>）</button>
+        <button class="chip" id="optGrid" aria-pressed="false">マス<ruby>目<rt>め</rt></ruby></button>
+      </div>
       <div class="acts">
         <button class="btn main" id="savePdf" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M12 10v7M9 14l3 3 3-3"/></svg><span>PDFで<ruby>保存<rt>ほぞん</rt></ruby></span></button>
         <button class="btn" id="printTray" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z"/></svg><span>まとめて<ruby>印刷<rt>いんさつ</rt></ruby></span></button>
@@ -235,6 +266,9 @@ const DEF={amt:3,sm:2,th:1},KEYS=['amt','sm','th'],ASP={sq:1,tall:1/Math.SQRT2,w
 const out=$('out'),octx=out.getContext('2d');
 let W=0,H=0,gray=null,proc=null,timer=0,raf=0;
 const view={asp:'orig',z:1,cx:0,cy:0,flip:false};
+/* 消しゴム：消した跡は写真の座標で記録（ズーム・反転・調整を変えても残る） */
+const maskC=document.createElement('canvas'),mctx=maskC.getContext('2d');
+let strokes=[],curStroke=null,erasing=false,eBig=false;
 
 /* サンプル画像 */
 function sample(){
@@ -262,6 +296,7 @@ function load(url){
     const d=x.getImageData(0,0,W,H).data;gray=new Float32Array(W*H);
     for(let i=0;i<W*H;i++)gray[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
     view.z=1;view.cx=W/2;view.cy=H/2;
+    maskC.width=W;maskC.height=H;strokes=[];curStroke=null;updEdit();
     process();
   };
   im.src=url;
@@ -337,7 +372,8 @@ function render(){
   // 写真の外側まで縮小したときは、写真がある部分だけを描く（外は白）
   const sx=view.cx-rw/2,sy=view.cy-rh/2,x0=Math.max(0,sx),y0=Math.max(0,sy),x1=Math.min(W,sx+rw),y1=Math.min(H,sy+rh);
   if(view.flip){octx.save();octx.translate(ow,0);octx.scale(-1,1);}
-  if(x1>x0&&y1>y0)octx.drawImage(proc,x0,y0,x1-x0,y1-y0,(x0-sx)*s,(y0-sy)*s,(x1-x0)*s,(y1-y0)*s);
+  if(x1>x0&&y1>y0){octx.drawImage(proc,x0,y0,x1-x0,y1-y0,(x0-sx)*s,(y0-sy)*s,(x1-x0)*s,(y1-y0)*s);
+    if(strokes.length)octx.drawImage(maskC,x0,y0,x1-x0,y1-y0,(x0-sx)*s,(y0-sy)*s,(x1-x0)*s,(y1-y0)*s);}
   if(view.flip)octx.restore();
   const t=view.asp;
   if(['circle','dbl','star','heart','penta'].includes(t)){
@@ -373,22 +409,55 @@ function zoomAt(k,X,Y){
 const center=()=>{const r=out.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];};
 
 const pts=new Map();
-out.addEventListener('pointerdown',e=>{out.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});});
+function toSrc(X,Y){
+  const r=out.getBoundingClientRect(),[rw,rh]=size(),f=rw/r.width,mx=view.flip?r.right-X:X-r.left;
+  return [view.cx-rw/2+mx*f,view.cy-rh/2+(Y-r.top)*f,f];
+}
+function strokeSeg(st,a,b){
+  mctx.strokeStyle='#fff';mctx.fillStyle='#fff';mctx.lineCap=mctx.lineJoin='round';mctx.lineWidth=st.r*2;
+  mctx.beginPath();mctx.moveTo(a[0],a[1]);mctx.lineTo(b[0],b[1]);mctx.stroke();
+}
+function redrawMask(){mctx.clearRect(0,0,W,H);strokes.forEach(st=>{for(let i=0;i<st.p.length;i++)strokeSeg(st,st.p[Math.max(0,i-1)],st.p[i]);});}
+function updEdit(){
+  $('eraser').setAttribute('aria-pressed',erasing);$('esize').hidden=!erasing;$('undo').hidden=!erasing||!strokes.length;
+  $('esize').classList.toggle('big',eBig);document.querySelector('.book').classList.toggle('erasing',erasing);
+  if(!erasing)$('ering').style.display='none';
+}
+const eRad=()=>eBig?30:11; // 画面上の半径(px)
+function ring(e){
+  const g=$('ering');if(!erasing||e.pointerType!=='mouse'){g.style.display='none';return;}
+  const b=document.querySelector('.book').getBoundingClientRect(),d=eRad()*2;
+  g.style.display='block';g.style.width=g.style.height=d+'px';g.style.left=(e.clientX-b.left)+'px';g.style.top=(e.clientY-b.top)+'px';
+}
+out.addEventListener('pointerdown',e=>{
+  out.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(erasing&&pts.size===1&&proc){const [x,y,f]=toSrc(e.clientX,e.clientY);curStroke={r:eRad()*f,p:[[x,y]]};strokes.push(curStroke);strokeSeg(curStroke,[x,y],[x,y]);draw();}
+  else if(curStroke&&pts.size>1){ // 2本指になったら、いま消し始めた線は取り消してズームに切り替え
+    strokes=strokes.filter(t=>t!==curStroke);curStroke=null;redrawMask();draw();
+  }
+});
 out.addEventListener('pointermove',e=>{
+  ring(e);
   if(!pts.has(e.pointerId))return;
   const old=[...pts.values()].map(p=>({...p}));
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   const now=[...pts.values()];
-  if(now.length===1){pan(now[0].x-old[0].x,now[0].y-old[0].y);}
-  else{
+  if(now.length===1){
+    if(curStroke){const [x,y]=toSrc(e.clientX,e.clientY),pr=curStroke.p[curStroke.p.length-1];curStroke.p.push([x,y]);strokeSeg(curStroke,pr,[x,y]);}
+    else pan(now[0].x-old[0].x,now[0].y-old[0].y);
+  }else{
     const m=a=>({x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}),dist=a=>Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;
     const m0=m(old),m1=m(now);
     zoomAt(dist(now)/dist(old),m0.x,m0.y);pan(m1.x-m0.x,m1.y-m0.y);
   }
   draw();
 });
-const up=e=>pts.delete(e.pointerId);
+out.addEventListener('pointerleave',()=>{$('ering').style.display='none';});
+const up=e=>{pts.delete(e.pointerId);if(!pts.size){if(curStroke)updEdit();curStroke=null;}};
 out.addEventListener('pointerup',up);out.addEventListener('pointercancel',up);
+$('eraser').onclick=()=>{erasing=!erasing;updEdit();};
+$('esize').onclick=()=>{eBig=!eBig;updEdit();};
+$('undo').onclick=()=>{strokes.pop();redrawMask();updEdit();render();};
 out.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);draw();},{passive:false});
 out.addEventListener('dblclick',()=>{view.z=1;draw();});
 $('zin').onclick=()=>{zoomAt(1.25,...center());draw();};
@@ -523,9 +592,7 @@ function renderTray(){
     x.onclick=()=>{tray=tray.filter(t=>t!==it);dbDo('readwrite',s=>s.delete(it.id));renderTray();};
     d.append(im,n,x);box.append(d);
   });
-  const area=$('printArea');area.replaceChildren();
-  tray.forEach(it=>{const pg=document.createElement('div');pg.className='pg'+(it.w>it.h?' land':'');
-    const im=document.createElement('img');im.src=it.url;im.alt='';pg.append(im);area.append(pg);});
+  buildPrint();
   $('count').textContent=tray.length+'/'+MAX;
   $('savePdf').disabled=$('printTray').disabled=!tray.length;
 }
@@ -539,6 +606,31 @@ $('addTray').onclick=async()=>{
 };
 (async()=>{const all=await dbDo('readonly',s=>s.getAll());if(Array.isArray(all)){tray=all.sort((a,b)=>a.id<b.id?-1:1).slice(0,MAX);
   await Promise.all(tray.map(it=>new Promise(r=>{const f=new FileReader();f.onload=()=>{it.url=f.result;r();};f.onerror=()=>r();f.readAsDataURL(it.blob);})));}renderTray();})();
+
+/* 出力オプション：うすく（なぞり用）・マス目。PDFと印刷に使う */
+const opt={light:false,grid:false},prepCache=new Map();
+function prep(it){
+  if(!opt.light&&!opt.grid)return Promise.resolve(it);
+  const key=it.id+(opt.light?'L':'')+(opt.grid?'G':'');
+  if(prepCache.has(key))return prepCache.get(key);
+  const pr=new Promise(res=>{const im=new Image();im.onload=()=>{
+    const c=document.createElement('canvas');c.width=it.w;c.height=it.h;const x=c.getContext('2d');x.drawImage(im,0,0,it.w,it.h);
+    if(opt.light){const d=x.getImageData(0,0,it.w,it.h),a=d.data;for(let i=0;i<a.length;i+=4){const v=255-(255-a[i])*.35;a[i]=a[i+1]=a[i+2]=v;}x.putImageData(d,0,0);}
+    if(opt.grid){const cell=Math.min(it.w,it.h)/6;x.strokeStyle='rgba(110,110,110,.55)';x.lineWidth=Math.max(1,it.w/700);x.beginPath();
+      for(let gx=(it.w%cell)/2;gx<=it.w;gx+=cell){x.moveTo(gx,0);x.lineTo(gx,it.h);}
+      for(let gy=(it.h%cell)/2;gy<=it.h;gy+=cell){x.moveTo(0,gy);x.lineTo(it.w,gy);}x.stroke();}
+    const url=c.toDataURL('image/jpeg',.92);c.toBlob(b=>res({...it,blob:b,url}),'image/jpeg',.92);
+  };im.src=it.url;});
+  prepCache.set(key,pr);return pr;
+}
+let printVer=0;
+async function buildPrint(){
+  const v=++printVer,items=await Promise.all(tray.map(prep));if(v!==printVer)return;
+  const area=$('printArea');area.replaceChildren();
+  items.forEach(it=>{const pg=document.createElement('div');pg.className='pg'+(it.w>it.h?' land':'');
+    const im=document.createElement('img');im.src=it.url;im.alt='';pg.append(im);area.append(pg);});
+}
+[['optLight','light'],['optGrid','grid']].forEach(([id,k])=>$(id).onclick=()=>{opt[k]=!opt[k];$(id).setAttribute('aria-pressed',opt[k]);buildPrint();});
 
 /* PDFを作る：A4・余白10mm、線画の形に合わせて1枚ずつ縦／横 */
 async function buildPdf(items){
@@ -568,7 +660,7 @@ $('savePdf').onclick=async()=>{
   if(!tray.length)return;
   const first=tray[0].name||'線画',others=tray.filter(t=>(t.name||'線画')!==first).length;
   const pn=(others?first+' ほか'+(tray.length-1)+'枚':first)+'.pdf';
-  const pdf=await buildPdf(tray),f=new File([pdf],pn,{type:'application/pdf'});
+  const pdf=await buildPdf(await Promise.all(tray.map(prep))),f=new File([pdf],pn,{type:'application/pdf'});
   if(touch){
     const r=await share(f);
     if(r===true){toast('PDFを<ruby>保存<rt>ほぞん</rt></ruby>しました');return;}
@@ -614,6 +706,7 @@ document.addEventListener('drop',e=>{
 });
 
 KEYS.forEach(k=>setVal(k,DEF[k]));paint();load(sample());
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
