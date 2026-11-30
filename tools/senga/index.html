@@ -34,9 +34,11 @@ h1 svg{width:34px;height:34px;flex:none}
 #out:active{cursor:grabbing}
 .tools{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px}
 .grp{display:flex;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px}
-.tb{min-width:42px;height:42px;padding:0 6px;border:0;border-radius:11px;background:transparent;display:grid;place-items:center;cursor:pointer;font-size:14px;font-variant-numeric:tabular-nums}
+.tb{min-width:40px;height:42px;padding:0 6px;border:0;border-radius:11px;background:transparent;display:grid;place-items:center;cursor:pointer;font-size:14px;font-variant-numeric:tabular-nums}
 .tb[aria-pressed=true]{background:var(--ink);color:var(--card)}
 .tb svg{width:22px;height:22px}
+.tb.flip{color:var(--leaf);margin-left:6px;box-shadow:inset 0 0 0 1.5px var(--leaf)}
+.tb.flip[aria-pressed=true]{background:var(--leaf);color:#fff;box-shadow:none}
 #zv{min-width:58px}
 
 .side{display:grid;gap:22px}
@@ -104,7 +106,12 @@ body.over .book{outline:3px dashed var(--red);outline-offset:6px}
   .stage{top:0;margin:0 calc(-1*max(4vw,16px));padding:12px max(4vw,16px) 10px;background:var(--bg);box-shadow:0 10px 12px -12px #0006}
   .book{padding:26px 10px 10px}
   #out{max-height:36vh}
-  .tools{margin-top:8px}
+  .tools{margin-top:8px;flex-wrap:nowrap}
+  .tools .grp:first-child{flex:1;overflow-x:auto;scrollbar-width:none}
+  .tools .grp:first-child::-webkit-scrollbar{display:none}
+  .tools .grp:first-child .tb{flex:none}
+  .tools .grp:last-child{flex:none}
+  #zv{min-width:50px}
   .side{gap:14px}
   .photo{transform:rotate(-1.5deg);grid-template-columns:auto auto;align-items:center;padding:6px 12px 6px 6px;margin:0 auto}
   .photo img{width:72px;height:54px}
@@ -142,6 +149,14 @@ body.over .book{outline:3px dashed var(--red);outline-offset:6px}
         <button class="tb" data-a="tall" aria-pressed="false" aria-label="用紙・縦（A4・B5など）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg></button>
         <button class="tb" data-a="wide" aria-pressed="false" aria-label="用紙・横（A4・B5など）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6h14l4 4v8H3z"/><path d="M17 6v4h4"/></svg></button>
         <button class="tb" data-a="sq" aria-pressed="false" aria-label="正方形"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>
+      
+        <button class="tb" data-a="circle" aria-pressed="false" aria-label="丸"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg></button>
+        <button class="tb" data-a="dbl" aria-pressed="false" aria-label="二重丸"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/></svg></button>
+        <button class="tb" data-a="star" aria-pressed="false" aria-label="星"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>
+        <button class="tb" data-a="heart" aria-pressed="false" aria-label="ハート"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+        <button class="tb" data-a="penta" aria-pressed="false" aria-label="正五角形"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l8.5 6.2-3.2 10H6.7l-3.2-10z"/></svg></button>
+      
+        <button class="tb flip" id="flip" aria-pressed="false" aria-label="左右反転"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2 2.5"/><path d="M9 7L3 17h6z"/><path d="M15 7l6 10h-6z"/></svg></button>
       </div>
       <div class="grp" role="group" aria-label="ズーム">
         <button class="tb" id="zout" aria-label="縮小"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 12h12"/></svg></button>
@@ -202,10 +217,10 @@ body.over .book{outline:3px dashed var(--red);outline-offset:6px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const DEF={amt:3,sm:2,th:1},KEYS=['amt','sm','th'],ASP={sq:1,tall:1/Math.SQRT2,wide:Math.SQRT2};
+const DEF={amt:3,sm:2,th:1},KEYS=['amt','sm','th'],ASP={sq:1,tall:1/Math.SQRT2,wide:Math.SQRT2,circle:1,dbl:1,star:1,heart:1,penta:1},ZMIN=.3;
 const out=$('out'),octx=out.getContext('2d');
 let W=0,H=0,gray=null,proc=null,timer=0,raf=0;
-const view={asp:'orig',z:1,cx:0,cy:0};
+const view={asp:'orig',z:1,cx:0,cy:0,flip:false};
 
 /* サンプル画像 */
 function sample(){
@@ -277,23 +292,55 @@ function size(){
 }
 function clampView(){
   const [rw,rh]=size();
-  view.cx=Math.min(W-rw/2,Math.max(rw/2,view.cx));view.cy=Math.min(H-rh/2,Math.max(rh/2,view.cy));
+  view.cx=rw>=W?W/2:Math.min(W-rw/2,Math.max(rw/2,view.cx));
+  view.cy=rh>=H?H/2:Math.min(H-rh/2,Math.max(rh/2,view.cy));
+}
+/* 型抜き（○◎☆♡⬠）：単位正方形の座標で形をなぞる */
+function shapePath(c,t,w,h,inset){
+  const cx=w/2,cy=h/2,R=w*(.48-(inset||0));c.beginPath();
+  if(t==='circle'||t==='dbl'){c.arc(cx,cy,R,0,Math.PI*2);}
+  else if(t==='star'||t==='penta'){
+    const n=t==='star'?10:5,y0=t==='penta'?h*.53:h*.52;
+    for(let i=0;i<n;i++){const r=t==='star'&&i%2?R*.4:R,a=-Math.PI/2+i*Math.PI*2/n;c.lineTo(cx+r*Math.cos(a),y0+r*Math.sin(a));}
+    c.closePath();
+  }else if(t==='heart'){
+    const k=1-(inset||0)*2.2,X=x=>cx+(x-.5)*w*k,Y=y=>cy+(y-.52)*h*k;
+    c.moveTo(X(.5),Y(.92));
+    c.bezierCurveTo(X(.12),Y(.66),X(-.01),Y(.32),X(.24),Y(.15));
+    c.bezierCurveTo(X(.37),Y(.07),X(.48),Y(.15),X(.5),Y(.27));
+    c.bezierCurveTo(X(.52),Y(.15),X(.63),Y(.07),X(.76),Y(.15));
+    c.bezierCurveTo(X(1.01),Y(.32),X(.88),Y(.66),X(.5),Y(.92));
+    c.closePath();
+  }
 }
 function render(){
   if(!proc)return;clampView();
   const [rw,rh]=size(),s=1600/Math.max(rw,rh),ow=Math.round(rw*s),oh=Math.round(rh*s);
   if(out.width!==ow||out.height!==oh){out.width=ow;out.height=oh;}
+  octx.globalCompositeOperation='source-over';
   octx.fillStyle='#fff';octx.fillRect(0,0,ow,oh);
   octx.imageSmoothingEnabled=true;octx.imageSmoothingQuality='high';
-  octx.drawImage(proc,view.cx-rw/2,view.cy-rh/2,rw,rh,0,0,ow,oh);
+  // 写真の外側まで縮小したときは、写真がある部分だけを描く（外は白）
+  const sx=view.cx-rw/2,sy=view.cy-rh/2,x0=Math.max(0,sx),y0=Math.max(0,sy),x1=Math.min(W,sx+rw),y1=Math.min(H,sy+rh);
+  if(view.flip){octx.save();octx.translate(ow,0);octx.scale(-1,1);}
+  if(x1>x0&&y1>y0)octx.drawImage(proc,x0,y0,x1-x0,y1-y0,(x0-sx)*s,(y0-sy)*s,(x1-x0)*s,(y1-y0)*s);
+  if(view.flip)octx.restore();
+  const t=view.asp;
+  if(['circle','dbl','star','heart','penta'].includes(t)){
+    octx.globalCompositeOperation='destination-in';shapePath(octx,t,ow,oh);octx.fill();
+    octx.globalCompositeOperation='destination-over';octx.fillStyle='#fff';octx.fillRect(0,0,ow,oh);
+    octx.globalCompositeOperation='source-over';octx.strokeStyle='#333';octx.lineWidth=ow*.006;octx.lineJoin='round';
+    shapePath(octx,t,ow,oh);octx.stroke();
+    if(t==='dbl'){shapePath(octx,t,ow,oh,.035);octx.stroke();}
+  }
   $('zv').textContent=Math.round(view.z*100)+'%';
 }
 const draw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render();});};
-function pan(dx,dy){const [rw]=size(),f=rw/out.getBoundingClientRect().width;view.cx-=dx*f;view.cy-=dy*f;}
+function pan(dx,dy){const [rw]=size(),f=rw/out.getBoundingClientRect().width;view.cx-=(view.flip?-dx:dx)*f;view.cy-=dy*f;}
 function zoomAt(k,X,Y){
-  const r=out.getBoundingClientRect(),[rw,rh]=size(),f=rw/r.width,mx=X-r.left,my=Y-r.top;
+  const r=out.getBoundingClientRect(),[rw,rh]=size(),f=rw/r.width,mx=view.flip?r.right-X:X-r.left,my=Y-r.top;
   const fx=view.cx-rw/2+mx*f,fy=view.cy-rh/2+my*f;
-  view.z=Math.min(8,Math.max(1,view.z*k));
+  view.z=Math.min(8,Math.max(ZMIN,view.z*k));
   const [rw2,rh2]=size(),f2=rw2/r.width;
   view.cx=fx+rw2/2-mx*f2;view.cy=fy+rh2/2-my*f2;
 }
@@ -321,6 +368,7 @@ out.addEventListener('dblclick',()=>{view.z=1;draw();});
 $('zin').onclick=()=>{zoomAt(1.25,...center());draw();};
 $('zout').onclick=()=>{zoomAt(.8,...center());draw();};
 $('zv').onclick=()=>{view.z=1;draw();};
+$('flip').onclick=()=>{view.flip=!view.flip;$('flip').setAttribute('aria-pressed',view.flip);render();};
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
   view.asp=b.dataset.a;
   document.querySelectorAll('[data-a]').forEach(x=>x.setAttribute('aria-pressed',x===b));
