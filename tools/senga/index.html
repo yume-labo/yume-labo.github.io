@@ -560,12 +560,28 @@ setFuri(furiOn);
 $('furi').onclick=()=>setFuri($('furi').getAttribute('aria-pressed')!=='true');
 
 /* 写真の取り込み */
-const readFile=f=>{if(!f||!f.type.startsWith('image/'))return;const r=new FileReader();r.onload=()=>load(r.result);r.readAsDataURL(f);};
-$('pick').onclick=()=>$('file').click();
+const readFile=f=>{if(!f||!(f.type||'').startsWith('image/'))return;const r=new FileReader();r.onload=()=>load(r.result);r.readAsDataURL(f);};
+/* 写真を選ぶ：使えるブラウザ（PCのChrome・Edge）では前回開いたフォルダから始める */
+$('pick').onclick=async()=>{
+  if(window.showOpenFilePicker&&!touch){
+    try{const [h]=await showOpenFilePicker({id:'senga-photo',startIn:'pictures',types:[{description:'画像',accept:{'image/*':['.png','.jpg','.jpeg','.gif','.webp','.bmp','.heic']}}]});readFile(await h.getFile());return;}
+    catch(e){if(e.name==='AbortError')return;}
+  }
+  $('file').click();
+};
 $('file').onchange=e=>{readFile(e.target.files[0]);e.target.value='';};
 document.addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('over');});
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('over');});
-document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('over');readFile(e.dataTransfer.files[0]);});
+document.addEventListener('drop',e=>{
+  e.preventDefault();document.body.classList.remove('over');
+  const f=e.dataTransfer.files[0];if(f){readFile(f);return;}
+  // ほかのページの画像をドラッグした場合：URLから読み込みを試す
+  const html=e.dataTransfer.getData('text/html'),m=html&&html.match(/<img[^>]+src="([^"]+)"/i);
+  const url=(m&&m[1])||e.dataTransfer.getData('text/uri-list')||'';
+  if(!url)return;
+  fetch(url).then(r=>r.blob()).then(b=>{if(!b.type.startsWith('image/'))throw 0;readFile(b);})
+    .catch(()=>toast('この<ruby>画像<rt>がぞう</rt></ruby>は<ruby>読<rt>よ</rt></ruby>み<ruby>込<rt>こ</rt></ruby>めません。いったん<ruby>保存<rt>ほぞん</rt></ruby>してから<ruby>入<rt>い</rt></ruby>れてください'));
+});
 
 KEYS.forEach(k=>setVal(k,DEF[k]));paint();load(sample());
 }
