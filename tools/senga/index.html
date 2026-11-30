@@ -88,7 +88,7 @@ body.over .book{outline:3px dashed var(--red);outline-offset:6px}
 .fname:focus-within{border-color:var(--red)}
 .fname>span{flex:none;font-size:15px;color:var(--sub)}
 .fin{flex:1;min-width:0;position:relative;display:flex;align-items:center}
-.ph{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--sub);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--sub);font-size:16px;white-space:nowrap}
 .fin input:not(:placeholder-shown)+.ph{display:none}
 .fname input{flex:1;width:100%;min-width:0;height:48px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;outline:none}
 .btn:disabled{opacity:.4;cursor:default}
@@ -209,7 +209,7 @@ body.over .book{outline:3px dashed var(--red);outline-offset:6px}
         <button class="btn main" id="saveImg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6" stroke-linecap="round"/></svg><span><ruby>画像<rt>がぞう</rt></ruby>で<ruby>保存<rt>ほぞん</rt></ruby></span></button>
         <button class="btn" id="addTray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M12 10v7M8.5 13.5h7"/></svg><span>トレイに<ruby>追加<rt>ついか</rt></ruby></span></button>
       </div>
-      <label class="fname"><span><ruby>名前<rt>なまえ</rt></ruby></span><span class="fin"><input id="fname" type="text" placeholder=" " autocomplete="off" enterkeyhint="done"><span class="ph"><ruby>例<rt>れい</rt></ruby>：りんご（<ruby>空欄<rt>くうらん</rt></ruby>なら「<ruby>線画<rt>せんが</rt></ruby>」）</span></span></label>
+      <label class="fname"><span>ファイル<ruby>名<rt>めい</rt></ruby></span><span class="fin"><input id="fname" type="text" placeholder=" " autocomplete="off" enterkeyhint="done"><span class="ph">（<ruby>例<rt>れい</rt></ruby>）りんご</span></span></label>
       </div>
     </div>
 
