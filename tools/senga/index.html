@@ -85,6 +85,8 @@ h1 svg{width:34px;height:34px;flex:none}
 #toast rt{color:inherit;opacity:.7}
 body.over .book{outline:3px dashed var(--red);outline-offset:6px}
 .btn:disabled{opacity:.4;cursor:default}
+.tmsg{margin-left:10px;font-size:14px;font-weight:500;color:var(--leaf);opacity:0;transition:opacity .2s}
+.tmsg.show{opacity:1}
 .count{font-variant-numeric:tabular-nums;color:var(--sub);font-size:15px}
 .thumbs{display:flex;gap:14px;overflow-x:auto;padding:14px 4px 8px;min-height:112px;align-items:center}
 .thumb{position:relative;flex:none;width:72px;height:92px;background:#fff;border-radius:4px;box-shadow:0 5px 12px -7px #0009;display:grid;place-items:center}
@@ -200,7 +202,7 @@ body.over .book{outline:3px dashed var(--red);outline-offset:6px}
     </div>
 
     <div class="panel tray">
-      <div class="head"><b>PDF・<ruby>印刷<rt>いんさつ</rt></ruby>トレイ</b><span class="count" id="count">0/10</span></div>
+      <div class="head"><b>PDF・<ruby>印刷<rt>いんさつ</rt></ruby>トレイ<span class="tmsg" id="tmsg" role="status"></span></b><span class="count" id="count">0/10</span></div>
       <div class="thumbs" id="thumbs"></div>
       <div class="acts">
         <button class="btn main" id="savePdf" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M12 10v7M9 14l3 3 3-3"/></svg><span>PDFで<ruby>保存<rt>ほぞん</rt></ruby></span></button>
@@ -467,6 +469,11 @@ $('saveImg').onclick=async()=>{
 };
 
 /* PDF・印刷トレイ（10枚まで。ブラウザ内に一時保存） */
+let tmt=0;
+function trayMsg(html){ // トレイ見出しの右に表示。スマホでトレイが画面外なら下にも出す
+  const m=$('tmsg');m.innerHTML=html;m.classList.add('show');clearTimeout(tmt);tmt=setTimeout(()=>m.classList.remove('show'),2200);
+  const r=m.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)toast('トレイに'+html);
+}
 const MAX=10;let tray=[],dbp=null;
 function db(){
   if(!dbp)dbp=new Promise((res,rej)=>{const r=indexedDB.open('senga',1);
@@ -499,10 +506,10 @@ function renderTray(){
 }
 $('addTray').onclick=async()=>{
   if(!proc)return;
-  if(tray.length>=MAX){toast('トレイがいっぱいです（10<ruby>枚<rt>まい</rt></ruby>まで）');return;}
+  if(tray.length>=MAX){trayMsg('いっぱいです（10<ruby>枚<rt>まい</rt></ruby>まで）');return;}
   const it={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),blob:await toBlob('image/jpeg',.92),url:out.toDataURL('image/jpeg',.92),w:out.width,h:out.height};
   tray.push(it);dbDo('readwrite',s=>s.put({id:it.id,blob:it.blob,w:it.w,h:it.h}));renderTray();
-  toast('トレイに<ruby>追加<rt>ついか</rt></ruby>しました（'+tray.length+'/'+MAX+'）');
+  trayMsg('<ruby>追加<rt>ついか</rt></ruby>しました');
 };
 (async()=>{const all=await dbDo('readonly',s=>s.getAll());if(Array.isArray(all)){tray=all.sort((a,b)=>a.id<b.id?-1:1).slice(0,MAX);
   await Promise.all(tray.map(it=>new Promise(r=>{const f=new FileReader();f.onload=()=>{it.url=f.result;r();};f.onerror=()=>r();f.readAsDataURL(it.blob);})));}renderTray();})();
